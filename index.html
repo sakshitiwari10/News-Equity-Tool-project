@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>News Research Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>News Research Tool</h1>
+        <form id="researchForm">
+            <label>Enter URLs (comma separated):</label><br>
+            <input type="text" id="urls" size="80"><br><br>
+
+            <label>Enter your question:</label><br>
+            <textarea id="question" rows="4" cols="80"></textarea><br><br>
+
+            <label>Select Language:</label><br>
+            <div class="lang-toggle">
+                <button type="button" onclick="setLanguage('en')" id="btn-en">English</button>
+                <button type="button" onclick="setLanguage('hi')" id="btn-hi">Hindi</button>
+            </div><br><br>
+            <label>Or paste article text manually:</label><br>
+            <textarea id="manualText" rows="6" cols="80"></textarea><br><br>
+            
+            <button type="button" onclick="submitForm('gemini-1.5-flash')">Get Answer (Fast - Flash)</button>
+            <button type="button" onclick="submitForm('gemini-1.5-pro')">Get Answer (Deep - Pro)</button>
+        </form>
+
+        <h2>Answer:</h2>
+        <div id="answer" class="answer-box"></div>
+    </div>
+
+    <script>
+        let selectedLanguage = "en";
+
+        function setLanguage(lang) {
+            selectedLanguage = lang;
+            document.getElementById("btn-en").classList.remove("active");
+            document.getElementById("btn-hi").classList.remove("active");
+            if (lang === "en") {
+                document.getElementById("btn-en").classList.add("active");
+            } else {
+                document.getElementById("btn-hi").classList.add("active");
+            }
+        }
+
+        async function submitForm(model) {
+            const urls = document.getElementById("urls").value.split(",");
+            const question = document.getElementById("question").value;
+
+            const response = await fetch("/process", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ urls: urls, question: question, model: model, language: selectedLanguage })
+            });
+
+            const result = await response.json();
+            document.getElementById("answer").innerText = result.answer || result.message;
+        }
+    </script>
+</body>
+</html>
